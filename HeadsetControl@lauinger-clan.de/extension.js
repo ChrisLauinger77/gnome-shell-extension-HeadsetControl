@@ -151,10 +151,20 @@ async function invokeCmd(cmd, logger, testMode = 0, cancellable = null, subproce
         });
         if (cmd.includes("-o json")) {
             return stdout.trim();
-        } else {
-            const strOutput = stdout.replace("\n", "###").replace("Success!", "###");
-            return strOutput.split("###")[1];
         }
+
+        // Legacy output starts after the first newline or Success! marker, whichever comes first.
+        // It ends at the other delimiter if present. Additional newlines in the body are preserved.
+        const firstNewline = stdout.indexOf("\n");
+        const successMarker = "Success!";
+        const successIndex = stdout.indexOf(successMarker);
+        if (successIndex !== -1 && (firstNewline === -1 || successIndex < firstNewline)) {
+            return stdout.slice(successIndex + successMarker.length, firstNewline === -1 ? undefined : firstNewline);
+        }
+        if (firstNewline !== -1) {
+            return stdout.slice(firstNewline + 1, successIndex === -1 ? undefined : successIndex);
+        }
+        return undefined;
     } catch (err) {
         if (!cancellable?.is_cancelled()) {
             logger.error(err);
