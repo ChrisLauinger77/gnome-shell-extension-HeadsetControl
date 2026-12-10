@@ -30,5 +30,10 @@
         "@girs/gnome-shell": "latest",
         "typescript": "latest"
     },
-    "type": "module"
+    "type": "module",
+    "overrides": {
+        "@microsoft/eslint-formatter-sarif": {
+            "eslint": "$eslint"
+        }
+    }
 }
