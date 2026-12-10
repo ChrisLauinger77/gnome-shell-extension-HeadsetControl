@@ -17,11 +17,14 @@
         "headsetcontrol"
     ],
     "author": "Chris Lauinger",
-    "license": "GPL-3.0",
+    "license": "GPL-3.0-only",
     "bugs": {
         "url": "https://github.com/ChrisLauinger77/gnome-shell-extension-HeadsetControl/issues"
     },
     "homepage": "https://github.com/ChrisLauinger77/gnome-shell-extension-HeadsetControl#readme",
+    "engines": {
+        "node": "^20.19.0 || ^22.13.0 || >=24"
+    },
     "devDependencies": {
         "@eslint/js": "^10.0.0",
         "@microsoft/eslint-formatter-sarif": "3.1.0",
