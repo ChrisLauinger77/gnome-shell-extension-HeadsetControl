@@ -3,7 +3,7 @@ name: Release Extension
 on:
     push:
         tags:
-            - "v*" # Reacts to v48.1, v49.0, etc.
+            - "v*"
     workflow_dispatch:
         inputs:
             do_ego_upload:
@@ -11,59 +11,21 @@ on:
                 type: boolean
                 default: false
 
+permissions:
+    contents: read
+
 jobs:
     release:
-        runs-on: ubuntu-latest
+        # The release job of the called workflow needs contents: write.
         permissions:
-            contents: write # Required to create GitHub releases
-        env:
-            # Elegant: We check for manual input OR the tag pattern to decide on EGO upload
-            SHOULD_UPLOAD: ${{ github.event.inputs.do_ego_upload == 'true' || startsWith(github.ref, 'refs/tags/v') }}
-
-        steps:
-            - name: Checkout code
-              uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-
-            - name: Install dependencies
-              run: |
-                  sudo apt-get update
-                  sudo apt-get install -y gnome-shell gnome-shell-extensions gettext zip unzip libglib2.0-dev dbus
-
-            - name: Build extension
-              run: |
-                  set -e
-                  dbus-run-session -- ./headsetcontrol.sh zip
-
-            - name: Verify Build Output
-              run: |
-                  if [ ! -f HeadsetControl@lauinger-clan.de.shell-extension.zip ]; then
-                    echo "Build failed! Extension ZIP file missing."
-                    exit 1
-                  fi
-
-            - name: Upload Build Artifact (Manual Runs)
-              if: github.event_name == 'workflow_dispatch'
-              uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
-              with:
-                  name: extension-build
-                  path: ./HeadsetControl@lauinger-clan.de.shell-extension.zip
-
-            - name: Create GitHub Release
-              if: startsWith(github.ref, 'refs/tags/v')
-              env:
-                  GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-              run: |
-                  # Uses the logic from the release.yml above to generate release notes based on PR labels
-                  gh release create ${{ github.ref_name }} \
-                    --generate-notes \
-                    ./HeadsetControl@lauinger-clan.de.shell-extension.zip
-
-            - name: EGO Upload
-              if: env.SHOULD_UPLOAD == 'true'
-              uses: fire-man-x/gnome-shell-extension-uploader@6e6c1e39b0eafe3269a272b92e0b04b3f7165555 # v2
-              with:
-                  # Using your secret names: EGO_USERNAME and EGO_PASSWORD
-                  gnome_username: ${{ secrets.EGO_USERNAME }}
-                  gnome_password: ${{ secrets.EGO_PASSWORD }}
-                  # Path to your zip created by the shell script
-                  extension_zip_file: ./HeadsetControl@lauinger-clan.de.shell-extension.zip
+            contents: write
+        uses: ChrisLauinger77/ChrisLauinger77/.github/workflows/gnome-extension-release.yml@f7efd0124e8fd5a0bc9b1d63f55c72f186f38c08 # v1.0.0
+        with:
+            build-script: "./headsetcontrol.sh"
+            extension-uuid: "HeadsetControl@lauinger-clan.de"
+            do-ego-upload: ${{ inputs.do_ego_upload == true }}
+            run-version-check: true
+            check-tag-version: true
+        secrets:
+            EGO_USERNAME: ${{ secrets.EGO_USERNAME }}
+            EGO_PASSWORD: ${{ secrets.EGO_PASSWORD }}
