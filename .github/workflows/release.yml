@@ -19,7 +19,7 @@ jobs:
         # The release job of the called workflow needs contents: write.
         permissions:
             contents: write
-        uses: ChrisLauinger77/ChrisLauinger77/.github/workflows/gnome-extension-release.yml@f7efd0124e8fd5a0bc9b1d63f55c72f186f38c08 # v1.0.0
+        uses: ChrisLauinger77/ChrisLauinger77/.github/workflows/gnome-extension-release.yml@417f675f0c5c419df42234a38ad880e9cc7a0c9a # v1.0.1
         with:
             build-script: "./headsetcontrol.sh"
             extension-uuid: "HeadsetControl@lauinger-clan.de"
