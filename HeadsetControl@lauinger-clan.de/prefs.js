@@ -148,7 +148,7 @@ export default class AdwPrefs extends ExtensionPreferences {
         // test mode
         adwrow = builder.get_object("HeadsetControl_row_testmodeselect");
         adwrow.set_selected(window._settings.get_int("test-mode"));
-        adwrow.connect("notify", this._onTestModeValuechanged.bind(this, window._settings, adwrow));
+        adwrow.connect("notify::selected", this._onTestModeValuechanged.bind(this, window._settings, adwrow));
 
         const opt_oformat = builder.get_object("HeadsetControl_row_outputformat_new2");
         opt_oformat.set_text(_(window._settings.get_string("option-output-format")));
